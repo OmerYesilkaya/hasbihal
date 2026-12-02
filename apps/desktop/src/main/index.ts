@@ -90,7 +90,8 @@ function createMainWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 600,
     show: false,
-    title: 'Hasbihal',
+    // The version in the title bar, so it's always in sight (when reporting a problem, say).
+    title: `Hasbihal ${app.getVersion()}`,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#241A17' : '#FBF6EE',
     webPreferences: {
       preload: path.join(import.meta.dirname, '../preload/index.cjs'),
@@ -106,6 +107,11 @@ function createMainWindow(): BrowserWindow {
   // shows it in the system menu bar. Hide it so the window looks the same everywhere. The menu
   // stays set, so its shortcuts (copy, paste, reload, developer tools) keep working.
   if (process.platform !== 'darwin') window.setMenuBarVisibility(false);
+
+  // Keep that title: by default the page's <title> would replace it once loaded.
+  window.on('page-title-updated', (event) => {
+    event.preventDefault();
+  });
 
   window.once('ready-to-show', () => {
     // Started with the computer (A39): stay in the tray until wanted.

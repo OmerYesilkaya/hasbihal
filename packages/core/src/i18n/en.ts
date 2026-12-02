@@ -229,6 +229,7 @@ export const en: Record<MessageKey, string> = {
   'settings.launchAtStartup': 'Start Hasbihal with the computer',
   'settings.launchAtStartupHint':
     'So nudges and reminders always arrive. Closing the window keeps it running in the background.',
+  'settings.version': 'Hasbihal version {version}',
   'hangout.join': 'Join voice',
   'hangout.leave': 'Leave',
   'hangout.mute': 'Mute microphone',
