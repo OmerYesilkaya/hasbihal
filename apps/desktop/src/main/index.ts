@@ -179,18 +179,20 @@ function handle<S extends z.ZodType, R>(
 }
 
 void app.whenReady().then(async () => {
-  const csp = contentSecurityPolicy({
-    serverUrl,
-    dev: isDev,
-    ...(livekitUrl ? { livekitUrl } : {}),
-  });
+  const csp = (styleNonce?: string) =>
+    contentSecurityPolicy({
+      serverUrl,
+      dev: isDev,
+      ...(livekitUrl ? { livekitUrl } : {}),
+      ...(styleNonce ? { styleNonce } : {}),
+    });
   applyAppWideSecurity({ devServerUrl: isDev ? devServerUrl : undefined });
 
   if (isDev) {
     // The Vite dev server doesn't send our CSP, so attach it to every response.
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
       callback({
-        responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [csp] },
+        responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [csp()] },
       });
     });
   } else {

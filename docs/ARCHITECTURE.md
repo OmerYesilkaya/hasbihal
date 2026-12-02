@@ -180,7 +180,7 @@ Jobs: thumbnail generation, link-preview fetching, event-reminder dispatch, expi
 The embedded Chromium will age (A30), so the renderer is locked down from day one:
 
 - `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, and `webSecurity: true`.
-- A strict **Content Security Policy**: scripts only from the app bundle; connections only to our server origin and LiveKit; images and media only from our server's file endpoints.
+- A strict **Content Security Policy**: scripts only from the app bundle; styles only from the app bundle, plus `<style>` elements carrying the page's one-time nonce (fresh on each load; Radix's scroll lock needs one), never `'unsafe-inline'`; connections only to our server origin and LiveKit; images and media only from our server's file endpoints.
 - The renderer only ever loads the bundled UI. All navigation is blocked, and `window.open` is denied. External links open in the system browser through the main process, and only for `http`/`https`.
 - **Message rendering never uses HTML.** The Markdown parser in `core` produces an AST, which React renders through a fixed component map (A47). There is no `dangerouslySetInnerHTML`.
 - Link-preview images and all third-party content are fetched and re-served by our server (A24). The client never contacts third parties.

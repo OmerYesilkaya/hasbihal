@@ -36,6 +36,7 @@
     "electron-updater": "6.8.11",
     "electron-vite": "6.0.0",
     "emojibase-data": "18.0.0",
+    "get-nonce": "1.0.1",
     "hast-util-to-jsx-runtime": "2.3.7",
     "highlight.js": "11.12.0",
     "jose": "6.2.17",

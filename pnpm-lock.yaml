@@ -101,6 +101,9 @@ importers:
       emojibase-data:
         specifier: 18.0.0
         version: 18.0.0(emojibase@18.0.0)
+      get-nonce:
+        specifier: 1.0.1
+        version: 1.0.1
       hast-util-to-jsx-runtime:
         specifier: 2.3.7
         version: 2.3.7
