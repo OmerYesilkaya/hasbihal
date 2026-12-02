@@ -253,6 +253,7 @@ The embedded Chromium will age (A30), so the renderer is locked down from day on
 1. The client calls `POST /rooms/:id/hangout/token`.
 2. The server checks membership and returns a short-lived **LiveKit access token**: room = our room id, identity = our user id, with publish/subscribe grants.
 3. The client connects to LiveKit directly. Media never passes through our Node server.
+4. The token may publish data too, for +1s (A57): small messages on the `plus-one` topic, sent peer to peer through LiveKit to the others in the call and never stored. Clients ignore anything else on the data channel.
 
 **Mahrem rooms (A55).** A room is Mahrem while `room_mahrem` lists anyone. The token is then only for people on the list, or with a pass:
 

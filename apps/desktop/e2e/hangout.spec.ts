@@ -39,6 +39,22 @@ test('talks in a hangout: join, speaking, mute, camera, screen share, nudge, lea
     'true',
   );
 
+  // A57: Zeynep is talking, so Ömer's +1 for whoever is talking goes to her; she sees it rise
+  // on her own tile, and his +1 button on her tile shows it's given. Nobody +1s themselves.
+  const plusOneSpeaker = omer.getByTestId('plus-one-speaker');
+  await expect(plusOneSpeaker).toBeEnabled();
+  await expect(plusOneSpeaker).toHaveAttribute('aria-label', 'Zeynep Test için +1');
+  await plusOneSpeaker.click();
+  await expect(
+    zeynep.getByTestId('tile').filter({ hasText: 'Sen' }).locator('.plus-one-mark'),
+  ).toHaveCount(1);
+  await expect(
+    omer.getByTestId('tile').filter({ hasText: 'Zeynep Test' }).getByTestId('plus-one'),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    zeynep.getByTestId('tile').filter({ hasText: 'Sen' }).getByTestId('plus-one'),
+  ).toHaveCount(0);
+
   // Ömer mutes; Zeynep sees it.
   await omer.getByRole('button', { name: 'Mikrofonu kapat' }).click();
   await expect(

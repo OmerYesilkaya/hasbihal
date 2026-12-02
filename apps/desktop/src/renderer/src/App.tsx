@@ -337,6 +337,23 @@ function Shell({ info, user, onSignOut }: ShellProps) {
       }),
     [hangout],
   );
+  // A57: `+` gives a +1 to whoever is talking, unless it's being typed somewhere.
+  useEffect(() => {
+    if (!inCall) return;
+    const down = (e: KeyboardEvent) => {
+      if (e.key !== '+' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
+      )
+        return;
+      hangout.plusOneSpeaker();
+    };
+    window.addEventListener('keydown', down);
+    return () => {
+      window.removeEventListener('keydown', down);
+    };
+  }, [inCall, hangout]);
   // Push-to-talk while the app is focused (a global one needs a native keyboard hook).
   const pttKey =
     hangoutState.settings.mode === 'ptt' && (inCall || hangoutState.micTest)

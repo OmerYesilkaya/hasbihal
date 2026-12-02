@@ -36,7 +36,8 @@ export async function hangoutToken(
     roomJoin: true,
     canPublish: true,
     canSubscribe: true,
-    canPublishData: false,
+    // +1s (A57) go peer to peer over the call's data channel; nothing else is sent on it.
+    canPublishData: true,
     canUpdateOwnMetadata: false,
   });
   return token.toJwt();

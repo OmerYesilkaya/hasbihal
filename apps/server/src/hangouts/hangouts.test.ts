@@ -60,6 +60,7 @@ describe('joining (ARCHITECTURE §6.1)', () => {
       roomJoin: true,
       canPublish: true,
       canSubscribe: true,
+      canPublishData: true,
     });
   });
 

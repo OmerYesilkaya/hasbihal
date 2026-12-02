@@ -20,6 +20,18 @@ import type { Client } from '../client.ts';
 import { Microphone, type InputMode, type MicSettings } from './microphone.ts';
 import { SPEAKING_CHECK_MS, SpeakingDetector } from './speaking.ts';
 import { playSound, stopRing } from '../sound.ts';
+import {
+  decodePlusOne,
+  encodePlusOne,
+  PLUS_ONE_TOPIC,
+  plusOneKey,
+  PlusOnes,
+  recentSpeaker,
+  type PlusOneBurst,
+  type PlusOneKey,
+  type PlusOneMessage,
+  type PlusOneOn,
+} from './plus-one.ts';
 
 /** One person in the call, as the grid shows them. */
 export interface ParticipantView {
@@ -83,7 +95,13 @@ export interface HangoutState {
   notice: MessageKey | null;
   /** Hearing yourself outside a call, to try the microphone and its settings. */
   micTest: boolean;
+  /** The +1s showing on each tile (A57). */
+  plusOnes: ReadonlyMap<PlusOneKey, PlusOneBurst>;
+  /** Who a +1 "for whoever's talking" would go to, if anyone. */
+  plusOneTarget: string | null;
 }
+
+const NO_PLUS_ONES: ReadonlyMap<PlusOneKey, PlusOneBurst> = new Map();
 
 const SETTINGS_KEY = 'hasbihal.voice';
 const DEFAULT_SETTINGS: VoiceSettings = {
@@ -128,6 +146,8 @@ export class HangoutSession {
     settings: loadSettings(),
     notice: null,
     micTest: false,
+    plusOnes: NO_PLUS_ONES,
+    plusOneTarget: null,
   };
   readonly #listeners = new Set<() => void>();
   readonly #noticeListeners = new Set<(notice: MessageKey) => void>();
@@ -137,6 +157,11 @@ export class HangoutSession {
   /** Who is speaking, from audio levels (#35); only while in a call. */
   #speaking: { detector: SpeakingDetector; timer: ReturnType<typeof setInterval> } | null = null;
   #speakers = new Set<string>();
+  /** When each person was last heard, for a +1 to whoever's talking. */
+  readonly #lastSpoke = new Map<string, number>();
+  readonly #plusOnes = new PlusOnes();
+  /** Shows the +1s again when one next starts fading or goes. */
+  #plusOneTimer: ReturnType<typeof setTimeout> | null = null;
   /** The microphone test (`startMicTest`) and what plays it back. */
   #testMic: { mic: Microphone; audio: HTMLAudioElement } | null = null;
   /** Counts starts and stops, so a test that finishes opening after a stop closes itself. */
@@ -274,6 +299,11 @@ export class HangoutSession {
         if (track.kind === Track.Kind.Audio) this.#detachAudio(track, publication.trackSid);
         refresh();
       })
+      .on(RoomEvent.DataReceived, (payload, participant, _kind, topic) => {
+        if (this.#room !== room || topic !== PLUS_ONE_TOPIC || !participant) return;
+        const message = decodePlusOne(payload);
+        if (message) this.#receivePlusOne(message, participant.identity);
+      })
       .on(RoomEvent.TrackMuted, refresh)
       .on(RoomEvent.TrackUnmuted, refresh)
       .on(RoomEvent.LocalTrackPublished, refresh)
@@ -334,6 +364,8 @@ export class HangoutSession {
       if (this.#state.status !== 'connecting') playSound('left');
       await room.disconnect();
     }
+    this.#plusOnes.clear();
+    this.#showPlusOnes();
     this.#set({
       roomId: null,
       status: 'idle',
@@ -341,6 +373,7 @@ export class HangoutSession {
       sharing: false,
       participants: [],
       shares: [],
+      plusOneTarget: null,
     });
   }
 
@@ -488,6 +521,25 @@ export class HangoutSession {
     this.#refresh();
   }
 
+  /** Backs what someone said or did (A57): a +1 on their tile, or on their screen share. */
+  plusOne(on: PlusOneOn, userId: string): void {
+    const room = this.#room;
+    if (!room?.remoteParticipants.has(userId)) return; // not yourself, not someone gone
+    const me = room.localParticipant.identity;
+    if (!this.#plusOnes.add(plusOneKey(on, userId), me, performance.now())) return;
+    this.#showPlusOnes();
+    // Best effort, like the moment it's about: a +1 that doesn't arrive isn't worth an error.
+    void room.localParticipant
+      .publishData(encodePlusOne({ on, userId }), { reliable: true, topic: PLUS_ONE_TOPIC })
+      .catch(() => undefined);
+  }
+
+  /** A +1 for whoever is talking, or just stopped (`plusOneTarget`). */
+  plusOneSpeaker(): void {
+    const target = this.#state.plusOneTarget;
+    if (target) this.plusOne('camera', target);
+  }
+
   setPushToTalk(held: boolean): void {
     this.#mic?.setPushToTalk(held);
   }
@@ -566,6 +618,26 @@ export class HangoutSession {
     if (muted) await this.#micPublication?.mute();
     else await this.#micPublication?.unmute();
     this.#refresh();
+  }
+
+  /** Someone else's +1, for someone in the call (you included) other than themselves. */
+  #receivePlusOne({ on, userId }: PlusOneMessage, from: string): void {
+    const room = this.#room;
+    if (!room || from === userId) return;
+    if (userId !== room.localParticipant.identity && !room.remoteParticipants.has(userId)) return;
+    if (this.#plusOnes.add(plusOneKey(on, userId), from, performance.now())) this.#showPlusOnes();
+  }
+
+  #showPlusOnes(): void {
+    if (this.#plusOneTimer) clearTimeout(this.#plusOneTimer);
+    this.#plusOneTimer = null;
+    const now = performance.now();
+    const { bursts, nextChangeAt } = this.#plusOnes.view(now);
+    this.#set({ plusOnes: bursts.size ? bursts : NO_PLUS_ONES });
+    if (nextChangeAt !== null)
+      this.#plusOneTimer = setTimeout(() => {
+        this.#showPlusOnes();
+      }, nextChangeAt - now);
   }
 
   #stopScreenTracks(): void {
@@ -684,6 +756,7 @@ export class HangoutSession {
     this.#speaking.detector.close();
     this.#speaking = null;
     this.#speakers = new Set();
+    this.#lastSpoke.clear();
   }
 
   /** Re-renders only when someone starts or stops speaking. */
@@ -706,6 +779,10 @@ export class HangoutSession {
       if (detector.speaking(p.identity, now)) speakers.add(p.identity);
     }
     detector.keepOnly(ids);
+    for (const id of this.#lastSpoke.keys()) if (!ids.has(id)) this.#lastSpoke.delete(id);
+    for (const id of speakers) this.#lastSpoke.set(id, now);
+    const target = recentSpeaker(this.#lastSpoke, me, now);
+    if (target !== this.#state.plusOneTarget) this.#set({ plusOneTarget: target });
     const changed =
       speakers.size !== this.#speakers.size || [...speakers].some((id) => !this.#speakers.has(id));
     if (!changed) return;
