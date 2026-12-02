@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 
@@ -16,6 +18,10 @@ export default defineConfig({
     },
   },
   renderer: {
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
+    // `@/` is the renderer's source, as shadcn/ui's components import it (components.json).
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src/renderer/src', import.meta.url)) },
+    },
   },
 });

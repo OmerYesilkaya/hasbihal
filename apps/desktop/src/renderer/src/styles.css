@@ -1,0 +1,129 @@
+/*
+ * The renderer's stylesheet: Tailwind CSS v4 and shadcn/ui's theme variables (DECISIONS T9).
+ *
+ * The UI is moving screen by screen from the hand-written CSS in global.css to Tailwind and
+ * shadcn/ui components. Until it is gone, global.css sits in its own cascade layer, between
+ * Tailwind's reset (base) and its utilities: it still overrides the reset, so screens not yet
+ * moved look as they did, and utilities override it, so a moved screen is styled only by its
+ * classes. Write new styles as utilities, never in global.css.
+ */
+
+@layer theme, base, vendor, legacy, components, utilities;
+
+/* Classes are looked for in the renderer's own source only. */
+@import 'tailwindcss' source('./');
+/* Sonner's layout (where toasts stack), as a file: the CSP blocks the <style> it would inject. */
+@import 'sonner/dist/styles.css' layer(vendor);
+@import './global.css' layer(legacy);
+
+/* `dark:` follows the mode theme.ts sets from the OS (A35), not a `.dark` class. */
+@custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
+
+/*
+ * shadcn/ui's variables, from the Saray palette (A46). theme.ts writes the palette as --hb-*
+ * variables for the current mode, so each of these follows light and dark on its own. Where
+ * shadcn's names mean something else than ours, its meaning wins: its `accent` is the hover and
+ * highlight background, its `secondary` a quiet button, and `input` a field's border. Our gold
+ * and turquoise are `gold` and `turquoise` below.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: var(--hb-bg);
+  --foreground: var(--hb-text);
+  --card: var(--hb-bg);
+  --card-foreground: var(--hb-text);
+  --popover: var(--hb-bg);
+  --popover-foreground: var(--hb-text);
+  --primary: var(--hb-primary);
+  --primary-foreground: var(--hb-on-primary);
+  --secondary: var(--hb-chip);
+  --secondary-foreground: var(--hb-text);
+  --muted: var(--hb-chip);
+  --muted-foreground: var(--hb-text-muted);
+  --accent: var(--hb-selected);
+  --accent-foreground: var(--hb-text);
+  /* As today: dangerous actions are crimson, like the primary ones. */
+  --destructive: var(--hb-primary);
+  --border: var(--hb-border);
+  --input: var(--hb-border);
+  /* As today: focus rings are gold. */
+  --ring: var(--hb-accent);
+
+  --sidebar: var(--hb-sidebar);
+  --sidebar-foreground: var(--hb-text);
+  --sidebar-primary: var(--hb-primary);
+  --sidebar-primary-foreground: var(--hb-on-primary);
+  --sidebar-accent: var(--hb-selected);
+  --sidebar-accent-foreground: var(--hb-text);
+  --sidebar-border: var(--hb-border);
+  --sidebar-ring: var(--hb-accent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* The rest of the palette, by what it is for (packages/core/src/theme/saray.ts). */
+  --color-foreground-secondary: var(--hb-text-secondary);
+  --color-gold: var(--hb-accent);
+  --color-gold-foreground: var(--hb-accent-text);
+  --color-turquoise: var(--hb-secondary);
+  --color-sidebar-footer: var(--hb-sidebar-footer);
+  --color-members: var(--hb-members);
+  --color-stage: var(--hb-stage);
+  --color-tile: var(--hb-tile);
+  --color-field: var(--hb-input);
+  --color-chip: var(--hb-chip);
+  --color-mention: var(--hb-mention);
+  --color-online: var(--hb-status-online);
+  --color-busy: var(--hb-status-busy);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Bundled in main.tsx, so text looks the same on macOS and Windows. */
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

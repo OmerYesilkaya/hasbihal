@@ -12,6 +12,23 @@ body,
 }
 
 /*
+ * ---- Tailwind's reset, undone for this file (styles.css, DECISIONS T9) ----
+ *
+ * The styles below were written against the browser's defaults, which Tailwind's reset
+ * (Preflight) changes. These put back the ones they rely on, at zero specificity so any class
+ * here or utility still wins. They go when the last screen has moved off this file.
+ */
+
+html {
+  line-height: normal;
+}
+
+:where(img, svg, video, canvas, audio, iframe, embed, object) {
+  display: revert;
+  vertical-align: revert;
+}
+
+/*
  * Fonts are bundled (main.tsx) so text looks the same on macOS and Windows; a system monospace
  * font would be SF Mono on one and Consolas on the other. Emoji still come from the system.
  */
@@ -563,6 +580,10 @@ input::-webkit-calendar-picker-indicator:hover {
   padding: 32px;
   text-align: center;
   font-size: 16px;
+}
+
+.splash > p {
+  margin: 1em 0;
 }
 
 /* ---- Buttons and links ---- */
@@ -1572,6 +1593,14 @@ input::-webkit-calendar-picker-indicator:hover {
   padding-left: 22px;
 }
 
+ul.md-list {
+  list-style: disc;
+}
+
+ol.md-list {
+  list-style: decimal;
+}
+
 .md-link {
   color: var(--hb-secondary);
   text-decoration: underline;
@@ -1879,6 +1908,7 @@ input::-webkit-calendar-picker-indicator:hover {
 .profile__header :is(h1, h2) {
   margin: 0;
   font-size: 18px;
+  font-weight: bold;
 }
 
 .profile__section {
@@ -2000,6 +2030,10 @@ input::-webkit-calendar-picker-indicator:hover {
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   grid-auto-rows: minmax(0, 1fr);
+}
+
+.stage__status {
+  margin: 1em 0;
 }
 
 .stage__grid[data-count='1'] {
@@ -2972,9 +3006,11 @@ input::-webkit-calendar-picker-indicator:hover {
 .viewer__name {
   flex: 1;
   overflow: hidden;
+  margin: 0.83em 0;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 14px;
+  font-weight: bold;
 }
 
 .viewer__action {
@@ -3258,6 +3294,7 @@ input::-webkit-calendar-picker-indicator:hover {
 }
 
 .search__note {
+  margin: 1em 0;
   padding: 8px;
   color: var(--hb-text-secondary);
   font-size: 13px;
@@ -3975,6 +4012,7 @@ input::-webkit-calendar-picker-indicator:hover {
   gap: 8px;
   margin: 0;
   font-size: 18px;
+  font-weight: bold;
 }
 
 .mahrem__form .field__hint,
@@ -3998,9 +4036,14 @@ input::-webkit-calendar-picker-indicator:hover {
   grid-column: 1 / -1;
 }
 
+.mahrem__people > legend {
+  padding-inline: 2px;
+}
+
 .mahrem__readonly {
   margin: 0;
   padding-left: 18px;
+  list-style: disc;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -4620,6 +4663,7 @@ input::-webkit-calendar-picker-indicator:hover {
 
 .update__link {
   color: var(--hb-text-secondary);
+  text-decoration: underline;
 }
 
 /* Under the sign-in card, as wide as it; on the splash, as wide as the A33 one. */

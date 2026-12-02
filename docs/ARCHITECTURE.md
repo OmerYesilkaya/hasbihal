@@ -191,6 +191,7 @@ The embedded Chromium will age (A30), so the renderer is locked down from day on
 - React with TypeScript, built by **Vite** through **electron-vite**.
 - State: a normalized client store in `core`, fed by the sync engine (§5). UI components subscribe to selectors.
 - Styling uses design tokens from the Saray palette (A46) as CSS variables, with light/dark following the OS (A35). The three-column layout follows A36.
+- Components are **shadcn/ui** on Radix, styled with **Tailwind CSS v4** (T9). `styles.css` maps the palette onto shadcn/ui's theme variables; `components.json` tells the shadcn CLI where things go (`@/` is the renderer's source). The older hand-written `global.css` sits in a cascade layer between Tailwind's reset and its utilities while screens move off it; new styles are utilities.
 - i18n: **ICU message format** catalogs (Turkish primary, English, A18). Copy never attaches Turkish suffixes to dynamic names: "Oturma odası'na mesaj yaz" fails vowel harmony for other room names. Write "Mesaj yaz · Oturma odası" instead.
 - Message lists are virtualized, since history is kept forever (A27).
 
