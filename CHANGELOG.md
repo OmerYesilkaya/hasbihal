@@ -4,6 +4,17 @@ Her sürümde neler değişti. Yeni sürüm çıkarken buraya `## <sürüm>` ba�
 sayfasındaki notlar buradan alınır (`.github/workflows/release.yml`). Kurulum için:
 [docs/KURULUM.md](docs/KURULUM.md).
 
+## 0.10.0
+
+- **+1 ver:** sesli sohbette biri güzel bir şey söyleyince ya da yapınca ona +1 verebilirsin.
+  Kamerasının ya da paylaşımının üstündeki **+1** düğmesine bas. Konuşan kişiye (ya da son 5
+  saniyede konuşana) vermek için **+** tuşuna ya da alttaki **+1** düğmesine basman yeter.
+- +1 kutunun altından yükselip kaybolur. Arka arkaya birkaç kişi verirse köşede altın renkli bir
+  sayaç çıkar ve verenlerin fotoğraflarını gösterir. +1'ler yalnızca görüşmedekilere gider, hiçbir
+  yere kaydedilmez; sohbette de görünmez.
+- Hasbihal'in sürümü artık pencerenin başlığında ve Ayarlar → Genel'in en altında yazıyor. Bir
+  sorun bildirirken hangi sürümü kullandığını oradan görebilirsin.
+
 ## 0.9.0
 
 - **Geri bildirim gönder:** sol alttaki adına ya da fotoğrafına tıklayınca açılan menüde yeni bir
