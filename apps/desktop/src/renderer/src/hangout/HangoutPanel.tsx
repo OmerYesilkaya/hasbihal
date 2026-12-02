@@ -7,6 +7,8 @@ import { useT } from '../i18n.tsx';
 import { screenVolumeKey, type ParticipantView, type ShareView } from './session.ts';
 import { SharePicker } from './SharePicker.tsx';
 import { VoiceSettingsFields } from './VoiceSettings.tsx';
+import { PlusOneBurstView, PlusOneGlyph } from './PlusOne.tsx';
+import { plusOneKey, type PlusOneOn } from './plus-one.ts';
 import { Popover } from '../components/Popover.tsx';
 import {
   DoorClosed,
@@ -208,6 +210,30 @@ function PinAction({ pinned, onPin }: Pick<PinProps, 'pinned' | 'onPin'>) {
   );
 }
 
+/** A +1 for this person, or their share (A57); pressed while yours is in the current burst. */
+function PlusOneAction({ on, userId, name }: { on: PlusOneOn; userId: string; name: string }) {
+  const t = useT();
+  const { hangout } = useChat();
+  const call = useHangout();
+  const me = useChatState().me?.id;
+  const burst = call.plusOnes.get(plusOneKey(on, userId));
+  const given = !!me && !!burst && !burst.ending && burst.givers.includes(me);
+  return (
+    <button
+      type="button"
+      className="tile__action"
+      aria-pressed={given}
+      aria-label={t('hangout.plusOneTo', { name })}
+      data-testid="plus-one"
+      onClick={() => {
+        hangout.plusOne(on, userId);
+      }}
+    >
+      <PlusOneGlyph />
+    </button>
+  );
+}
+
 function Tile({
   participant,
   member,
@@ -234,6 +260,7 @@ function Tile({
 
   const name = participant.isLocal ? t('hangout.you') : (member?.displayName ?? '?');
   const volume = call.settings.volumes[participant.userId] ?? 1;
+  const plusOnes = call.plusOnes.get(plusOneKey('camera', participant.userId));
   // Someone else's camera, big enough to want bigger.
   const canFullscreen = track !== null && !participant.isLocal && isMain;
   return (
@@ -266,7 +293,11 @@ function Tile({
         )}
         <span>{name}</span>
       </div>
+      {plusOnes && <PlusOneBurstView key={plusOnes.id} burst={plusOnes} />}
       <div className="tile__actions">
+        {!participant.isLocal && (
+          <PlusOneAction on="camera" userId={participant.userId} name={name} />
+        )}
         <PinAction pinned={pinned} onPin={onPin} />
         {canFullscreen && (
           <button type="button" className="tile__action" onClick={toggleFullscreen}>
@@ -324,6 +355,7 @@ function ShareTile({
   const name = member?.displayName ?? '?';
   const label = share.isLocal ? t('share.yours') : t('share.of', { name });
   const volume = call.settings.volumes[screenVolumeKey(share.userId)] ?? 1;
+  const plusOnes = call.plusOnes.get(plusOneKey('share', share.userId));
   return (
     <div
       ref={tile}
@@ -356,7 +388,9 @@ function ShareTile({
         {pinned && <Icon icon={Pin} />}
         <span>{label}</span>
       </div>
+      {plusOnes && <PlusOneBurstView key={plusOnes.id} burst={plusOnes} />}
       <div className="tile__actions">
+        {!share.isLocal && <PlusOneAction on="share" userId={share.userId} name={label} />}
         <PinAction pinned={pinned} onPin={onPin} />
         {canFullscreen && (
           <button type="button" className="tile__action" onClick={toggleFullscreen}>
@@ -396,7 +430,12 @@ function Controls() {
   const t = useT();
   const { hangout } = useChat();
   const call = useHangout();
+  const state = useChatState();
   const [picking, setPicking] = useState(false);
+  const speaker = call.plusOneTarget ? state.members.get(call.plusOneTarget) : undefined;
+  const plusOneLabel = call.plusOneTarget
+    ? t('hangout.plusOneTo', { name: speaker?.displayName ?? '?' })
+    : t('hangout.plusOneNobody');
   return (
     <div className="stage__controls">
       <Tip label={call.micMuted ? t('hangout.unmute') : t('hangout.mute')}>
@@ -445,6 +484,21 @@ function Controls() {
           }}
         >
           <Icon icon={call.sharing ? ScreenShareOff : ScreenShare} />
+        </button>
+      </Tip>
+      {/* A57: +1 whoever is talking (or just was), without aiming; the `+` key does it too. */}
+      <Tip label={plusOneLabel}>
+        <button
+          type="button"
+          className="round-button round-button--plus-one"
+          disabled={!call.plusOneTarget}
+          aria-label={plusOneLabel}
+          data-testid="plus-one-speaker"
+          onClick={() => {
+            hangout.plusOneSpeaker();
+          }}
+        >
+          <PlusOneGlyph />
         </button>
       </Tip>
       <Popover
