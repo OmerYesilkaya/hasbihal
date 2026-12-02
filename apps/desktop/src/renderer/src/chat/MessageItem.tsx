@@ -7,7 +7,12 @@ import { useChat, useChatState } from './context.tsx';
 import { Attachments } from './Attachments.tsx';
 import { LinkPreviews } from './LinkPreviews.tsx';
 import { MarkdownView } from './Markdown.tsx';
-import { CornerDownRight, Pencil, Plus, Reply, SmilePlus, Trash2 } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { CornerDownRight, SmilePlus } from 'lucide-react';
+import { Pencil } from '../components/animate-ui/icons/pencil.tsx';
+import { Plus } from '../components/animate-ui/icons/plus.tsx';
+import { Reply } from '../components/animate-ui/icons/reply.tsx';
+import { Trash2 } from '../components/animate-ui/icons/trash-2.tsx';
 import { EmojiPicker } from './EmojiPicker.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Popover } from '../components/Popover.tsx';
@@ -183,40 +188,46 @@ export const MessageItem = memo(function MessageItem({
             )}
           </Popover>
           <Tip label={t('message.reply')}>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={t('message.reply')}
-              onClick={() => {
-                onReply(message);
-              }}
-            >
-              <Icon icon={Reply} />
-            </button>
+            <AnimateIcon animateOnHover asChild>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t('message.reply')}
+                onClick={() => {
+                  onReply(message);
+                }}
+              >
+                <Icon icon={Reply} />
+              </button>
+            </AnimateIcon>
           </Tip>
           {mine && (
             <>
               <Tip label={t('message.edit')}>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={t('message.edit')}
-                  onClick={() => {
-                    onEdit(message);
-                  }}
-                >
-                  <Icon icon={Pencil} />
-                </button>
+                <AnimateIcon animateOnHover asChild>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={t('message.edit')}
+                    onClick={() => {
+                      onEdit(message);
+                    }}
+                  >
+                    <Icon icon={Pencil} />
+                  </button>
+                </AnimateIcon>
               </Tip>
               <Tip label={t('message.delete')}>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={t('message.delete')}
-                  onClick={() => void remove()}
-                >
-                  <Icon icon={Trash2} />
-                </button>
+                <AnimateIcon animateOnHover asChild>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={t('message.delete')}
+                    onClick={() => void remove()}
+                  >
+                    <Icon icon={Trash2} />
+                  </button>
+                </AnimateIcon>
               </Tip>
             </>
           )}
@@ -246,17 +257,19 @@ function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) {
         </button>
       ))}
       <Tip label={t('emoji.more')}>
-        <button
-          type="button"
-          className="reaction-picker__emoji reaction-picker__more"
-          aria-label={t('emoji.more')}
-          data-testid="emoji-more"
-          onClick={() => {
-            setAll(true);
-          }}
-        >
-          <Icon icon={Plus} />
-        </button>
+        <AnimateIcon animateOnHover asChild>
+          <button
+            type="button"
+            className="reaction-picker__emoji reaction-picker__more"
+            aria-label={t('emoji.more')}
+            data-testid="emoji-more"
+            onClick={() => {
+              setAll(true);
+            }}
+          >
+            <Icon icon={Plus} />
+          </button>
+        </AnimateIcon>
       </Tip>
     </div>
   );

@@ -1,5 +1,7 @@
 import { useT } from '../i18n.tsx';
-import { Bell, BellOff } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { Bell } from '../components/animate-ui/icons/bell.tsx';
+import { BellOff } from '../components/animate-ui/icons/bell-off.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Popover } from '../components/Popover.tsx';
 import { useRoomPrefs } from './useRoomPrefs.ts';
@@ -21,15 +23,17 @@ export function RoomPrefsMenu({ roomId }: { roomId: string }) {
       className="room-prefs__menu"
       trigger={
         <Tip label={t('prefs.heading')}>
-          <button
-            type="button"
-            className="icon-button room-prefs__button"
-            aria-label={t('prefs.heading')}
-            data-testid="room-prefs"
-            data-muted={prefs.notify === 'muted' ? true : undefined}
-          >
-            <Icon icon={prefs.notify === 'muted' ? BellOff : Bell} />
-          </button>
+          <AnimateIcon animateOnHover asChild>
+            <button
+              type="button"
+              className="icon-button room-prefs__button"
+              aria-label={t('prefs.heading')}
+              data-testid="room-prefs"
+              data-muted={prefs.notify === 'muted' ? true : undefined}
+            >
+              <Icon icon={prefs.notify === 'muted' ? BellOff : Bell} />
+            </button>
+          </AnimateIcon>
         </Tip>
       }
     >

@@ -1,4 +1,5 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
+import { AnimateIcon } from '@animate-ui/react/icons';
 import { DropdownMenu, Popover as RadixPopover } from 'radix-ui';
 import { Check } from 'lucide-react';
 
@@ -93,7 +94,10 @@ export function Menu({
   );
 }
 
-/** One action in a `Menu`; choosing it closes the menu. */
+/**
+ * One action in a `Menu`; choosing it closes the menu. An animated icon plays while the item is
+ * highlighted, by the mouse or the arrow keys (Radix focuses the highlighted item).
+ */
 export function MenuItem({
   icon,
   danger,
@@ -107,16 +111,25 @@ export function MenuItem({
   children: ReactNode;
   testId?: string;
 }) {
+  const [highlighted, setHighlighted] = useState(false);
   return (
-    <DropdownMenu.Item
-      className="menu-item"
-      data-danger={danger ? true : undefined}
-      data-testid={testId}
-      onSelect={onSelect}
-    >
-      {icon}
-      <span>{children}</span>
-    </DropdownMenu.Item>
+    <AnimateIcon animate={highlighted} asChild>
+      <DropdownMenu.Item
+        className="menu-item"
+        data-danger={danger ? true : undefined}
+        data-testid={testId}
+        onSelect={onSelect}
+        onFocus={() => {
+          setHighlighted(true);
+        }}
+        onBlur={() => {
+          setHighlighted(false);
+        }}
+      >
+        {icon}
+        <span>{children}</span>
+      </DropdownMenu.Item>
+    </AnimateIcon>
   );
 }
 

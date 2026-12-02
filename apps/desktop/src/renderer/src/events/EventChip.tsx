@@ -1,7 +1,8 @@
 import { formatWhen, relativeDay, toUpper, useT } from '../i18n.tsx';
 import { useChatState } from '../chat/context.tsx';
 import { nextOccurrence, useNow, type EventsView } from './useEvents.ts';
-import { Calendar } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { Calendar } from '../components/animate-ui/icons/calendar.tsx';
 import { Icon } from '../components/Icon.tsx';
 
 /**
@@ -27,15 +28,17 @@ export function EventChip({
 
   if (!event || !next) {
     return (
-      <button
-        type="button"
-        className="event-chip"
-        data-empty
-        data-testid="event-chip"
-        onClick={onOpen}
-      >
-        <Icon icon={Calendar} /> {t('events.heading')}
-      </button>
+      <AnimateIcon animateOnHover asChild>
+        <button
+          type="button"
+          className="event-chip"
+          data-empty
+          data-testid="event-chip"
+          onClick={onOpen}
+        >
+          <Icon icon={Calendar} /> {t('events.heading')}
+        </button>
+      </AnimateIcon>
     );
   }
 

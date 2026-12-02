@@ -1,5 +1,9 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { PanelLeftClose } from '../components/animate-ui/icons/panel-left-close.tsx';
+import { PanelLeftOpen } from '../components/animate-ui/icons/panel-left-open.tsx';
+import { PanelRightClose } from '../components/animate-ui/icons/panel-right-close.tsx';
+import { PanelRightOpen } from '../components/animate-ui/icons/panel-right-open.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useT } from '../i18n.tsx';
 import { Tip } from '../components/Tip.tsx';
@@ -63,17 +67,19 @@ export function PanelToggle({ side }: { side: Side }) {
         : PanelRightOpen;
   return (
     <Tip label={label}>
-      <button
-        type="button"
-        className="icon-button panel-toggle"
-        aria-label={label}
-        data-testid={`toggle-${side}`}
-        onClick={() => {
-          context.toggle(side);
-        }}
-      >
-        <Icon icon={glyph} />
-      </button>
+      <AnimateIcon animateOnHover asChild>
+        <button
+          type="button"
+          className="icon-button panel-toggle"
+          aria-label={label}
+          data-testid={`toggle-${side}`}
+          onClick={() => {
+            context.toggle(side);
+          }}
+        >
+          <Icon icon={glyph} />
+        </button>
+      </AnimateIcon>
     </Tip>
   );
 }

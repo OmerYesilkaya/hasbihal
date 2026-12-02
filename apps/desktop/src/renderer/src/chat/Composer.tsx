@@ -17,7 +17,10 @@ import { currentLocale } from '../i18n.tsx';
 import { useChat, useChatState } from './context.tsx';
 import { useUploads } from './useUploads.ts';
 import { VoiceRecorder, type Recording } from './VoiceRecorder.tsx';
-import { CircleEllipsis, FileText, Mic, Paperclip, X } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { CircleEllipsis, FileText, X } from 'lucide-react';
+import { Mic } from '../components/animate-ui/icons/mic.tsx';
+import { Paperclip } from '../components/animate-ui/icons/paperclip.tsx';
 import { Popover } from '../components/Popover.tsx';
 import { EmojiPicker } from './EmojiPicker.tsx';
 import { Icon } from '../components/Icon.tsx';
@@ -455,29 +458,33 @@ export function Composer({
               <>
                 {!editing && (
                   <div className="composer__actions">
-                    <button
-                      type="button"
-                      className="menu-item"
-                      onClick={() => {
-                        close();
-                        picker.current?.click();
-                      }}
-                    >
-                      <Icon icon={Paperclip} /> {t('composer.attach')}
-                    </button>
-                    {/* A voice message replaces what's typed, so only with nothing typed. */}
-                    {!text && uploads.length === 0 && (
+                    <AnimateIcon animateOnHover asChild>
                       <button
                         type="button"
                         className="menu-item"
                         onClick={() => {
                           close();
-                          setError(null);
-                          setRecording(true);
+                          picker.current?.click();
                         }}
                       >
-                        <Icon icon={Mic} /> {t('voice.record')}
+                        <Icon icon={Paperclip} /> {t('composer.attach')}
                       </button>
+                    </AnimateIcon>
+                    {/* A voice message replaces what's typed, so only with nothing typed. */}
+                    {!text && uploads.length === 0 && (
+                      <AnimateIcon animateOnHover asChild>
+                        <button
+                          type="button"
+                          className="menu-item"
+                          onClick={() => {
+                            close();
+                            setError(null);
+                            setRecording(true);
+                          }}
+                        >
+                          <Icon icon={Mic} /> {t('voice.record')}
+                        </button>
+                      </AnimateIcon>
                     )}
                   </div>
                 )}

@@ -15,18 +15,19 @@ import {
   HeadphoneOff,
   Headphones,
   Lock,
-  Mic,
-  MicOff,
   PhoneOff,
   Pin,
   PinOff,
   ScreenShare,
   ScreenShareOff,
-  Settings,
   Video,
   VideoOff,
 } from 'lucide-react';
-import { Icon } from '../components/Icon.tsx';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { Mic } from '../components/animate-ui/icons/mic.tsx';
+import { MicOff } from '../components/animate-ui/icons/mic-off.tsx';
+import { Settings } from '../components/animate-ui/icons/settings.tsx';
+import { Icon, useHasChanged } from '../components/Icon.tsx';
 import { Slider } from '../components/controls.tsx';
 import { Tip } from '../components/Tip.tsx';
 
@@ -432,6 +433,7 @@ function Controls() {
   const call = useHangout();
   const state = useChatState();
   const [picking, setPicking] = useState(false);
+  const muteChanged = useHasChanged(call.micMuted);
   const speaker = call.plusOneTarget ? state.members.get(call.plusOneTarget) : undefined;
   const plusOneLabel = call.plusOneTarget
     ? t('hangout.plusOneTo', { name: speaker?.displayName ?? '?' })
@@ -447,7 +449,7 @@ function Controls() {
           aria-label={call.micMuted ? t('hangout.unmute') : t('hangout.mute')}
           onClick={() => void hangout.toggleMute()}
         >
-          <Icon icon={call.micMuted ? MicOff : Mic} />
+          <Icon icon={call.micMuted ? MicOff : Mic} animate={muteChanged} />
         </button>
       </Tip>
       <Tip label={call.deafened ? t('hangout.undeafen') : t('hangout.deafen')}>
@@ -507,9 +509,11 @@ function Controls() {
         className="voice-settings__popover"
         trigger={
           <Tip label={t('hangout.settings')}>
-            <button type="button" className="round-button" aria-label={t('hangout.settings')}>
-              <Icon icon={Settings} />
-            </button>
+            <AnimateIcon animateOnHover asChild>
+              <button type="button" className="round-button" aria-label={t('hangout.settings')}>
+                <Icon icon={Settings} />
+              </button>
+            </AnimateIcon>
           </Tip>
         }
       >

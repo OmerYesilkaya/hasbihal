@@ -38,7 +38,11 @@ import { useGateway } from './useGateway.ts';
 import { PanelsProvider, PanelToggle, usePanelsState } from './layout/panels.tsx';
 import { SettingsDialog } from './settings/SettingsDialog.tsx';
 import { FeedbackDialog } from './feedback/FeedbackDialog.tsx';
-import { LogOut, MessageSquareHeart, Settings, UserRound } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { LogOut } from './components/animate-ui/icons/log-out.tsx';
+import { MessageSquareHeart } from './components/animate-ui/icons/message-square-heart.tsx';
+import { Settings } from './components/animate-ui/icons/settings.tsx';
+import { UserRound } from './components/animate-ui/icons/user-round.tsx';
 import { toast, Toaster } from 'sonner';
 import { Knocking } from './mahrem/knocking.ts';
 import { toastError } from './components/toast.ts';
@@ -605,15 +609,17 @@ function UserPanel({
         </MenuItem>
       </Menu>
       <Tip label={t('settings.open')}>
-        <button
-          type="button"
-          className="icon-button user-panel__settings"
-          aria-label={t('settings.open')}
-          data-testid="open-settings"
-          onClick={onOpenSettings}
-        >
-          <Icon icon={Settings} />
-        </button>
+        <AnimateIcon animateOnHover asChild>
+          <button
+            type="button"
+            className="icon-button user-panel__settings"
+            aria-label={t('settings.open')}
+            data-testid="open-settings"
+            onClick={onOpenSettings}
+          >
+            <Icon icon={Settings} />
+          </button>
+        </AnimateIcon>
       </Tip>
     </div>
   );

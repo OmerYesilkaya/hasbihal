@@ -7,7 +7,9 @@ import {
   type FeedbackKind,
 } from '@hasbihal/protocol';
 import type { MessageKey } from '@hasbihal/core';
-import { Bug, Lightbulb, MessageCircle, X, type LucideIcon } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { Bug, Lightbulb, MessageCircle, type LucideIcon } from 'lucide-react';
+import { X } from '../components/animate-ui/icons/x.tsx';
 import { toast } from 'sonner';
 import type { AppInfo } from '../../../shared/app-info.ts';
 import { useChat } from '../chat/context.tsx';
@@ -41,9 +43,11 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
     <Modal className="profile feedback" testId="feedback" onClose={onClose}>
       <header className="profile__header">
         <ModalTitle>{t('feedback.title')}</ModalTitle>
-        <ModalClose className="icon-button" aria-label={t('feedback.close')}>
-          <Icon icon={X} />
-        </ModalClose>
+        <AnimateIcon animateOnHover asChild>
+          <ModalClose className="icon-button" aria-label={t('feedback.close')}>
+            <Icon icon={X} />
+          </ModalClose>
+        </AnimateIcon>
       </header>
       <FeedbackForm />
     </Modal>

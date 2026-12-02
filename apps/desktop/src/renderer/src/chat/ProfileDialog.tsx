@@ -6,7 +6,8 @@ import { Avatar } from '../components/Avatar.tsx';
 import { formatDateTime, useT } from '../i18n.tsx';
 import { queryKeys, unwrap } from '../queries.ts';
 import { useChat, useChatState } from './context.tsx';
-import { X } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { X } from '../components/animate-ui/icons/x.tsx';
 import { toast } from 'sonner';
 import { Icon } from '../components/Icon.tsx';
 import { Modal, ModalClose, ModalTitle } from '../components/Modal.tsx';
@@ -21,9 +22,11 @@ export function ProfileDialog({ onClose }: { onClose: () => void }) {
     <Modal className="profile" onClose={onClose}>
       <header className="profile__header">
         <ModalTitle>{t('profile.title')}</ModalTitle>
-        <ModalClose className="icon-button" aria-label={t('profile.close')}>
-          <Icon icon={X} />
-        </ModalClose>
+        <AnimateIcon animateOnHover asChild>
+          <ModalClose className="icon-button" aria-label={t('profile.close')}>
+            <Icon icon={X} />
+          </ModalClose>
+        </AnimateIcon>
       </header>
       <PhotoSection me={me} />
       <NameSection me={me} />
