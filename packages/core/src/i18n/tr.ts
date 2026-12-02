@@ -235,6 +235,7 @@ export const tr = {
   'settings.launchAtStartup': 'Bilgisayar açılınca Hasbihal’ı başlat',
   'settings.launchAtStartupHint':
     'Böylece çağrılar ve hatırlatmalar hep gelir. Pencereyi kapatınca da arka planda çalışır.',
+  'settings.version': 'Hasbihal sürüm {version}',
   'hangout.join': 'Sesli sohbete katıl',
   'hangout.leave': 'Ayrıl',
   'hangout.mute': 'Mikrofonu kapat',

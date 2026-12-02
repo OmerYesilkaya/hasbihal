@@ -1,9 +1,22 @@
+import desktopPackage from '../package.json' with { type: 'json' };
 import { createPerson, expect, test } from './support.ts';
 
-test('settings: language, microphone test, camera preview, ringtone', async ({ desktop }) => {
+test('settings: version, language, microphone test, camera preview, ringtone', async ({
+  desktop,
+}) => {
   const page = await desktop.signedIn(await createPerson('Derya Test'));
   await page.getByTestId('open-settings').click();
   const settings = page.getByTestId('settings');
+
+  // The title bar says which version this is, even once the page has loaded; so does Settings.
+  expect(
+    await desktop
+      .appOf(page)
+      .evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle()),
+  ).toBe(`Hasbihal ${desktopPackage.version}`);
+  await expect(settings.getByTestId('app-version')).toHaveText(
+    `Hasbihal sürüm ${desktopPackage.version}`,
+  );
 
   // The language changes at once, everywhere, and back.
   await settings.getByRole('combobox', { name: 'Dil' }).click();

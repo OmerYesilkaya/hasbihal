@@ -8,13 +8,14 @@ import { Modal, ModalClose, ModalTitle } from '../components/Modal.tsx';
 import { Tabs } from '../components/Tabs.tsx';
 import { Select, Slider, Switch } from '../components/controls.tsx';
 import { RINGTONES, ring, soundSettings, stopRing } from '../sound.ts';
+import { useChat } from '../chat/context.tsx';
 
 type Tab = 'general' | 'voice' | 'sounds';
 
 /**
  * The app's settings for this computer: language (A18) and starting with the computer (A39);
  * microphone, camera and how the mic opens (A29, A37); sound effects and the ringtone (#37). The
- * profile (A41) stays about the person.
+ * General tab ends with the app's version. The profile (A41) stays about the person.
  */
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
@@ -41,6 +42,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <>
             <LanguageSection />
             <StartupSection />
+            <VersionSection />
           </>
         ) : tab === 'voice' ? (
           <section className="profile__section">
@@ -107,6 +109,19 @@ function StartupSection() {
         {t('settings.launchAtStartup')}
       </Switch>
       <p className="field__hint">{t('settings.launchAtStartupHint')}</p>
+    </section>
+  );
+}
+
+/** Which version this is, for telling apart builds and reporting problems. */
+function VersionSection() {
+  const t = useT();
+  const { info } = useChat();
+  return (
+    <section className="profile__section">
+      <p className="field__hint" data-testid="app-version">
+        {t('settings.version', { version: info.appVersion })}
+      </p>
     </section>
   );
 }
