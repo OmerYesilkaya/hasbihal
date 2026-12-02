@@ -3,8 +3,12 @@ import type { Attachment } from '@hasbihal/protocol';
 import { formatDuration, formatSize, useFileAddresses } from '../files.ts';
 import { currentLocale, useT } from '../i18n.tsx';
 import { useChat } from './context.tsx';
-import { FileText, Pause, Play, X } from 'lucide-react';
-import { Icon } from '../components/Icon.tsx';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { FileText } from 'lucide-react';
+import { Pause } from '../components/animate-ui/icons/pause.tsx';
+import { Play } from '../components/animate-ui/icons/play.tsx';
+import { X } from '../components/animate-ui/icons/x.tsx';
+import { Icon, useHasChanged } from '../components/Icon.tsx';
 import { Modal, ModalClose, ModalTitle } from '../components/Modal.tsx';
 import { Slider } from '../components/controls.tsx';
 import { Tip } from '../components/Tip.tsx';
@@ -121,6 +125,7 @@ function VoicePlayer({ attachment }: { attachment: Attachment }) {
   const addresses = useFileAddresses(info.serverUrl, attachment.id);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const playChanged = useHasChanged(playing);
   const [position, setPosition] = useState(0);
   // Recorded WebM often has no duration in its header ("Infinity"): the recorder's measurement.
   const total = attachment.durationMs ?? 0;
@@ -138,7 +143,7 @@ function VoicePlayer({ attachment }: { attachment: Attachment }) {
           else el.pause();
         }}
       >
-        <Icon icon={playing ? Pause : Play} fill="currentColor" />
+        <Icon icon={playing ? Pause : Play} fill="currentColor" animate={playChanged} />
       </button>
       <Slider
         className="voice__seek"
@@ -258,9 +263,11 @@ function MediaViewer({
             {t('attachment.download')}
           </a>
         )}
-        <ModalClose className="viewer__action" aria-label={t('attachment.close')}>
-          <Icon icon={X} />
-        </ModalClose>
+        <AnimateIcon animateOnHover asChild>
+          <ModalClose className="viewer__action" aria-label={t('attachment.close')}>
+            <Icon icon={X} />
+          </ModalClose>
+        </AnimateIcon>
       </div>
       {addresses &&
         (item.kind === 'video' ? (

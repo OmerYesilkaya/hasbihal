@@ -25,13 +25,14 @@ import {
   ChevronLeft,
   Clock,
   Ellipsis,
-  Pencil,
-  Plus,
   Repeat,
-  Trash2,
   Undo2,
-  X,
 } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { Pencil } from '../components/animate-ui/icons/pencil.tsx';
+import { Plus } from '../components/animate-ui/icons/plus.tsx';
+import { Trash2 } from '../components/animate-ui/icons/trash-2.tsx';
+import { X } from '../components/animate-ui/icons/x.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Modal, ModalClose, ModalTitle } from '../components/Modal.tsx';
 import { confirm } from '../components/confirm.tsx';
@@ -82,20 +83,24 @@ export function EventsDialog({
           {!editing && <p>{t('events.subtitle', { room: rooms.get(roomId)?.name ?? '' })}</p>}
         </div>
         {!editing && isAdmin && (
-          <button
-            type="button"
-            className="button button--small"
-            onClick={() => {
-              setEditing('new');
-            }}
-          >
-            <Icon icon={Plus} /> {t('events.new')}
-          </button>
+          <AnimateIcon animateOnHover asChild>
+            <button
+              type="button"
+              className="button button--small"
+              onClick={() => {
+                setEditing('new');
+              }}
+            >
+              <Icon icon={Plus} /> {t('events.new')}
+            </button>
+          </AnimateIcon>
         )}
         <Tip label={close}>
-          <ModalClose className="icon-button" aria-label={close}>
-            <Icon icon={X} />
-          </ModalClose>
+          <AnimateIcon animateOnHover asChild>
+            <ModalClose className="icon-button" aria-label={close}>
+              <Icon icon={X} />
+            </ModalClose>
+          </AnimateIcon>
         </Tip>
       </header>
       {editing ? (

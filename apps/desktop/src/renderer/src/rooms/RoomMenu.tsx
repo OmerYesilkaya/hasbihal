@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { Bell, BellOff, Ellipsis, Lock, Star, StarOff, Trash2 } from 'lucide-react';
+import { Ellipsis, Star, StarOff } from 'lucide-react';
+import { Bell } from '../components/animate-ui/icons/bell.tsx';
+import { BellOff } from '../components/animate-ui/icons/bell-off.tsx';
+import { Lock } from '../components/animate-ui/icons/lock.tsx';
+import { Trash2 } from '../components/animate-ui/icons/trash-2.tsx';
 import { useChat, useChatState } from '../chat/context.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Menu, MenuItem, MenuSeparator } from '../components/Popover.tsx';

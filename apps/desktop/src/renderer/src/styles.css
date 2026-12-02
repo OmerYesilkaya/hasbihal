@@ -126,4 +126,13 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /*
+   * Animated icons (components/Icon.tsx) that move a stroke's length rest on a `1 1` dash, which
+   * can leave a seam; this draws it whole. Animate UI injects the same rule as a <style>, which
+   * the CSP blocks, so it lives here.
+   */
+  .icon :is([stroke-dasharray='1 1'], [stroke-dasharray='1px 1px']) {
+    stroke-dasharray: 1px 0px !important;
+  }
 }

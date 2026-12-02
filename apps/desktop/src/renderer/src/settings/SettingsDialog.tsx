@@ -1,6 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { LOCALES } from '@hasbihal/core';
-import { Play, Square, X } from 'lucide-react';
+import { AnimateIcon } from '@animate-ui/react/icons';
+import { Play, Square } from 'lucide-react';
+import { X } from '../components/animate-ui/icons/x.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { VoiceSettingsFields } from '../hangout/VoiceSettings.tsx';
 import { systemLocale, useLanguage, useT } from '../i18n.tsx';
@@ -25,9 +27,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     <Modal className="profile settings" testId="settings" onClose={onClose}>
       <header className="profile__header">
         <ModalTitle>{t('settings.title')}</ModalTitle>
-        <ModalClose className="icon-button" aria-label={t('settings.close')}>
-          <Icon icon={X} />
-        </ModalClose>
+        <AnimateIcon animateOnHover asChild>
+          <ModalClose className="icon-button" aria-label={t('settings.close')}>
+            <Icon icon={X} />
+          </ModalClose>
+        </AnimateIcon>
       </header>
       <Tabs
         value={tab}

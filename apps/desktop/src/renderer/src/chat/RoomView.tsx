@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { roomMessages } from '@hasbihal/core';
 import type { Message } from '@hasbihal/protocol';
-import { Lock } from 'lucide-react';
-import { Icon } from '../components/Icon.tsx';
+import { Lock } from '../components/animate-ui/icons/lock.tsx';
+import { Icon, useHasChanged } from '../components/Icon.tsx';
 import { useT } from '../i18n.tsx';
 import { EventChip } from '../events/EventChip.tsx';
 import { EventsDialog } from '../events/EventsDialog.tsx';
@@ -41,6 +41,8 @@ export function RoomView({ roomId }: { roomId: string }) {
   const { client, store } = useChat();
   const state = useChatState();
   const room = state.rooms.get(roomId);
+  // The lock shakes when the room becomes Mahrem while open, not when a Mahrem room opens.
+  const mahremChanged = useHasChanged((room?.mahremMemberIds.length ?? 0) > 0);
   const [readMarkerAtOpen] = useState(() => room?.lastReadMessageId ?? null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [editing, setEditing] = useState<Message | null>(null);
@@ -101,7 +103,7 @@ export function RoomView({ roomId }: { roomId: string }) {
         <PanelToggle side="rooms" />
         <h1 className="room-view__name">
           {room.mahremMemberIds.length > 0 ? (
-            <Icon icon={Lock} label={t('mahrem.label')} />
+            <Icon icon={Lock} label={t('mahrem.label')} animate={mahremChanged} />
           ) : (
             <span aria-hidden>#</span>
           )}{' '}

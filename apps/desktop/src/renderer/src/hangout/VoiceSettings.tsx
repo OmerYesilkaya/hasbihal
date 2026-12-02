@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Video, VideoOff } from 'lucide-react';
-import { Icon } from '../components/Icon.tsx';
+import { Video, VideoOff } from 'lucide-react';
+import { Mic } from '../components/animate-ui/icons/mic.tsx';
+import { MicOff } from '../components/animate-ui/icons/mic-off.tsx';
+import { Icon, useHasChanged } from '../components/Icon.tsx';
 import { useChat, useHangout } from '../chat/context.tsx';
 import { useT } from '../i18n.tsx';
 import { RadioGroup, Select, Slider, Switch } from '../components/controls.tsx';
@@ -165,6 +167,7 @@ function MicTest() {
   const t = useT();
   const { hangout } = useChat();
   const { micTest } = useHangout();
+  const micTestChanged = useHasChanged(micTest);
   // Closing the settings ends the test: the microphone never stays open unseen.
   useEffect(
     () => () => {
@@ -183,7 +186,7 @@ function MicTest() {
           else void hangout.startMicTest();
         }}
       >
-        <Icon icon={micTest ? MicOff : Mic} />{' '}
+        <Icon icon={micTest ? MicOff : Mic} animate={micTestChanged} />{' '}
         {micTest ? t('settings.micTestStop') : t('settings.micTest')}
       </button>
       <p className="field__hint">{t('settings.micTestHint')}</p>
