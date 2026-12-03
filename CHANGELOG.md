@@ -4,6 +4,13 @@ Her sürümde neler değişti. Yeni sürüm çıkarken buraya `## <sürüm>` ba�
 sayfasındaki notlar buradan alınır (`.github/workflows/release.yml`). Kurulum için:
 [docs/KURULUM.md](docs/KURULUM.md).
 
+## 0.11.0
+
+- Simgeler artık canlı: ayarlar çarkı, zil, panel düğmeleri ve mesajlardaki **Yanıtla**,
+  **Düzenle**, **Sil** gibi simgeler üzerine gelince kısaca kıpırdıyor. Mikrofonu kapatıp açınca
+  ya da sesli mesajı oynatınca simgesi de bu değişimi gösteriyor. Simgeler kendiliğinden hiç
+  oynamaz; işletim sisteminde hareketi azalttıysan hiç kıpırdamaz.
+
 ## 0.10.0
 
 - **+1 ver:** sesli sohbette biri güzel bir şey söyleyince ya da yapınca ona +1 verebilirsin.
