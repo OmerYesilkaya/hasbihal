@@ -11,9 +11,11 @@ import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { adoptCspNonce } from './csp-nonce.ts';
 import { startI18n } from './i18n.tsx';
 import { applyTheme, watchColorScheme } from './theme.ts';
 
+adoptCspNonce();
 watchColorScheme(applyTheme);
 startI18n(await window.hasbihal.system.language());
 

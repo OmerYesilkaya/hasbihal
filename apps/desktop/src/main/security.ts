@@ -17,6 +17,11 @@ export function contentSecurityPolicy(options: {
   serverUrl: string;
   dev: boolean;
   livekitUrl?: string;
+  /**
+   * The page's one-time nonce for `<style>` elements (app-protocol.ts). Production only: a
+   * nonce in the policy switches 'unsafe-inline' off, which the dev server's styles rely on.
+   */
+  styleNonce?: string;
 }): string {
   const server = new URL(options.serverUrl).origin;
   // Production LiveKit shares the server's origin (wss://<host>/livekit). A separate one (local
@@ -31,7 +36,12 @@ export function contentSecurityPolicy(options: {
     'script-src': options.dev
       ? ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'"]
       : ["'self'", "'wasm-unsafe-eval'"],
-    'style-src': options.dev ? ["'self'", "'unsafe-inline'"] : ["'self'"],
+    // Radix's scroll lock (react-remove-scroll-bar) adds a <style> element while a menu or
+    // modal is open; it carries the page's nonce (renderer/src/csp-nonce.ts). Never
+    // 'unsafe-inline' in production.
+    'style-src': options.dev
+      ? ["'self'", "'unsafe-inline'"]
+      : ["'self'", ...(options.styleNonce ? [`'nonce-${options.styleNonce}'`] : [])],
     'font-src': ["'self'"],
     'img-src': ["'self'", 'data:', 'blob:', server],
     'media-src': ["'self'", 'blob:', 'mediastream:', server],
