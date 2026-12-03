@@ -12,7 +12,10 @@
 
 /* Classes are looked for in the renderer's own source only. */
 @import 'tailwindcss' source('./');
-/* Sonner's layout (where toasts stack), as a file: the CSP blocks the <style> it would inject. */
+/*
+ * Sonner's layout (where toasts stack), as a file: the CSP blocks inline styles, so the <style>
+ * Sonner would inject is patched out (patches/sonner@2.0.8.patch).
+ */
 @import 'sonner/dist/styles.css' layer(vendor);
 @import './global.css' layer(legacy);
 

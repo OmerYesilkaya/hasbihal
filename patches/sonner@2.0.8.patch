@@ -1,0 +1,24 @@
+diff --git a/dist/index.js b/dist/index.js
+index 394dbc2272f43b84642b0f9d5cc7eb1eacb0ffb3..6a5f637958acb2d7b09ef642a94f84d956af1a2c 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,5 +1,7 @@
+ 'use client';
+ function __insertCSS(code) {
++  // Hasbihal: the app loads dist/styles.css as a file; an inline <style> breaks its CSP.
++  return
+   if (!code || typeof document == 'undefined') return
+   let head = document.head || document.getElementsByTagName('head')[0]
+   let style = document.createElement('style')
+diff --git a/dist/index.mjs b/dist/index.mjs
+index c124f821a68f7070647a5a04441d0caa53689662..f37d2351d2ff183995419d2906e672df5e770a95 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -1,5 +1,7 @@
+ 'use client';
+ function __insertCSS(code) {
++  // Hasbihal: the app loads dist/styles.css as a file; an inline <style> breaks its CSP.
++  return
+   if (!code || typeof document == 'undefined') return
+   let head = document.head || document.getElementsByTagName('head')[0]
+   let style = document.createElement('style')
