@@ -57,29 +57,38 @@ test('popups and dialogs close on a click outside', async ({ desktop }) => {
 });
 
 /**
- * Opening a menu or a modal breaks no Content Security Policy rule. Radix locks the page's scroll
- * with a `<style>` element of its own, which the strict `style-src` blocks unless it carries the
- * page's nonce (main/app-protocol.ts, renderer/src/csp-nonce.ts).
+ * The app breaks no Content Security Policy rule, from the moment the page loads through opening
+ * menus and dialogs. Each would show only in the built app, as dev mode allows inline styles:
+ * - Radix locks the page's scroll with a `<style>` element, allowed by the page's nonce
+ *   (main/app-protocol.ts, renderer/src/csp-nonce.ts);
+ * - Sonner would inject its stylesheet as a `<style>` (patched out: patches/sonner@2.0.8.patch);
+ * - Vite would inline small fonts as data: URLs (kept as files: electron.vite.config.ts).
  */
-test('menus and dialogs keep to the Content Security Policy', async ({ desktop }) => {
+test('the app keeps to the Content Security Policy', async ({ desktop }) => {
   const person = await createPerson('Leyla Test');
   const room = await createRoom('Balkon');
   await sendMessage(person, room.id, 'Silinecek mesaj');
   const page = await desktop.signedIn(person);
-  // The e2e code has no DOM types; what the page needs of them, typed here.
-  await page.evaluate(() => {
-    const view = globalThis as unknown as {
-      cspViolations: string[];
-      addEventListener: (
-        type: string,
-        listener: (e: { violatedDirective: string; sample: string }) => void,
-      ) => void;
-    };
-    view.cspViolations = [];
-    view.addEventListener('securitypolicyviolation', (e) => {
-      view.cspViolations.push(`${e.violatedDirective}: ${e.sample}`);
+  // Listens from the start of every page load; then loads the page again. The e2e code has no
+  // DOM types: what the page needs of them, typed here.
+  await desktop
+    .appOf(page)
+    .context()
+    .addInitScript(() => {
+      const view = globalThis as unknown as {
+        cspViolations: string[];
+        addEventListener: (
+          type: string,
+          listener: (e: { violatedDirective: string; blockedURI: string; sample: string }) => void,
+        ) => void;
+      };
+      view.cspViolations = [];
+      view.addEventListener('securitypolicyviolation', (e) => {
+        view.cspViolations.push(`${e.violatedDirective}: ${e.blockedURI} ${e.sample}`);
+      });
     });
-  });
+  await page.reload();
+  await page.getByTestId('current-user').filter({ hasText: person.displayName }).waitFor();
 
   // A menu (Radix DropdownMenu, modal) and a dialog (Radix Dialog), from the user menu.
   await page.getByTestId('current-user').click();
