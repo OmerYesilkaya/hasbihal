@@ -15,6 +15,8 @@ WORKDIR /app
 
 # Dependencies first, so source changes don't reinstall them.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# pnpm reads every patch package.json lists, even for packages the server doesn't install.
+COPY patches patches/
 COPY packages/protocol/package.json packages/protocol/
 COPY packages/core/package.json packages/core/
 COPY apps/server/package.json apps/server/

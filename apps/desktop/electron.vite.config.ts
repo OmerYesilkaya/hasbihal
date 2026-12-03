@@ -19,6 +19,12 @@ export default defineConfig({
   },
   renderer: {
     plugins: [react(), tailwindcss()],
+    build: {
+      // Fonts stay files, however small: the CSP allows fonts from the app bundle only
+      // (`font-src 'self'`), so a font inlined as a data: URL would be blocked.
+      assetsInlineLimit: (filePath) =>
+        /\.(woff2?|ttf|otf|eot)$/i.test(filePath) ? false : undefined,
+    },
     // `@/` is the renderer's source, as shadcn/ui's components import it (components.json).
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src/renderer/src', import.meta.url)) },
