@@ -469,6 +469,8 @@ function Controls() {
           className="round-button"
           data-on={call.cameraOn ? true : undefined}
           aria-label={call.cameraOn ? t('hangout.cameraOff') : t('hangout.cameraOn')}
+          aria-busy={call.cameraPending || undefined}
+          disabled={call.cameraPending}
           onClick={() => void hangout.toggleCamera()}
         >
           <Icon icon={call.cameraOn ? Video : VideoOff} />

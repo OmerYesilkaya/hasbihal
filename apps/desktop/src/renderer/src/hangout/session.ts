@@ -83,6 +83,8 @@ export interface HangoutState {
   micMuted: boolean;
   deafened: boolean;
   cameraOn: boolean;
+  /** The camera is turning on or off; its button waits until it has. */
+  cameraPending: boolean;
   /** Sharing a screen or window now. */
   sharing: boolean;
   /** The mic couldn't be opened (no device, permission refused): listening only. */
@@ -138,6 +140,7 @@ export class HangoutSession {
     micMuted: false,
     deafened: false,
     cameraOn: false,
+    cameraPending: false,
     sharing: false,
     micUnavailable: false,
     noiseSuppressionAvailable: true,
@@ -395,30 +398,55 @@ export class HangoutSession {
     await this.#setMicMuted(deafened);
   }
 
+  /**
+   * Turns the camera on or off. One toggle at a time: the camera takes a moment to start, and a
+   * second click in that moment used to publish a second camera that turning off then missed.
+   */
   async toggleCamera(): Promise<void> {
     const room = this.#room;
-    if (!room) return;
-    if (this.#camera) {
-      await room.localParticipant.unpublishTrack(this.#camera);
-      this.#camera.stop();
-      this.#camera = null;
-      this.#set({ cameraOn: false });
-    } else {
-      try {
-        // ARCHITECTURE §6.2: up to 720p30, simulcast; viewers get only the layer they need.
-        this.#camera = await createLocalVideoTrack({
-          resolution: VideoPresets.h720.resolution,
-          ...(this.#state.settings.cameraId
-            ? { deviceId: { exact: this.#state.settings.cameraId } }
-            : {}),
-        });
-        await room.localParticipant.publishTrack(this.#camera, { source: Track.Source.Camera });
-        this.#set({ cameraOn: true, notice: null });
-      } catch {
-        this.#set({ notice: 'hangout.cameraFailed' });
-      }
+    if (!room || this.#state.cameraPending) return;
+    this.#set({ cameraPending: true });
+    try {
+      if (this.#camera) await this.#stopCamera(room, this.#camera);
+      else await this.#startCamera(room);
+    } finally {
+      this.#set({ cameraPending: false });
+      this.#refresh();
     }
-    this.#refresh();
+  }
+
+  async #startCamera(room: Room): Promise<void> {
+    let camera: LocalVideoTrack | null = null;
+    try {
+      // ARCHITECTURE §6.2: up to 720p30, simulcast; viewers get only the layer they need.
+      camera = await createLocalVideoTrack({
+        resolution: VideoPresets.h720.resolution,
+        ...(this.#state.settings.cameraId
+          ? { deviceId: { exact: this.#state.settings.cameraId } }
+          : {}),
+      });
+      if (this.#room !== room) {
+        camera.stop(); // left the call while the camera was starting
+        return;
+      }
+      await room.localParticipant.publishTrack(camera, { source: Track.Source.Camera });
+      if (this.#room !== room) {
+        camera.stop(); // left while publishing; disconnecting took the publication down
+        return;
+      }
+      this.#camera = camera;
+      this.#set({ cameraOn: true, notice: null });
+    } catch {
+      camera?.stop();
+      if (this.#room === room) this.#set({ notice: 'hangout.cameraFailed' });
+    }
+  }
+
+  async #stopCamera(room: Room, camera: LocalVideoTrack): Promise<void> {
+    this.#camera = null;
+    this.#set({ cameraOn: false });
+    await room.localParticipant.unpublishTrack(camera).catch(() => undefined);
+    camera.stop();
   }
 
   /**
