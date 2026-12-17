@@ -61,9 +61,23 @@ test('talks in a hangout: join, speaking, mute, camera, screen share, nudge, lea
     zeynep.getByTestId('tile').filter({ hasText: 'Ömer Faruk' }).getByTestId('tile-muted'),
   ).toBeVisible();
 
+  // Two clicks while the camera is still starting turn it on once, so turning it off turns it
+  // off for everyone: a second camera used to slip out and stay on until she left the call.
+  const zeynepTile = omer.getByTestId('tile').filter({ hasText: 'Zeynep Test' });
+  await zeynep.getByRole('button', { name: 'Kamerayı aç' }).evaluate((button) => {
+    (button as unknown as { click(): void }).click();
+    (button as unknown as { click(): void }).click();
+  });
+  await expect(zeynepTile.locator('video')).toBeVisible();
+  await zeynep.getByRole('button', { name: 'Kamerayı kapat' }).click();
+  await expect(zeynep.getByRole('button', { name: 'Kamerayı aç' })).toBeEnabled();
+  await expect(zeynepTile.locator('video')).toHaveCount(0);
+  await expect(zeynep.getByTestId('tile').filter({ hasText: 'Sen' }).locator('video')).toHaveCount(
+    0,
+  );
+
   // Zeynep turns her camera on; Ömer gets video.
   await zeynep.getByRole('button', { name: 'Kamerayı aç' }).click();
-  const zeynepTile = omer.getByTestId('tile').filter({ hasText: 'Zeynep Test' });
   await expect(zeynepTile.locator('video')).toBeVisible();
   // The ring still shows over her video (#35): it's drawn above it, not under.
   await expect(zeynepTile).toHaveAttribute('data-speaking', 'true');
